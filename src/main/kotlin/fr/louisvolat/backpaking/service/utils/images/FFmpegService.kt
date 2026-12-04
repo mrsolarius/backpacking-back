@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service
 import java.io.File
 import java.util.concurrent.TimeUnit
 
+// La version 5760 px en portrait prend plus de 15 secondes sur un conteneur limité à 0,5 CPU
+private const val TIMEOUT_SECONDS = 60L
+
 @Service
 class FFmpegService {
     private val logger = LoggerFactory.getLogger(FFmpegService::class.java)
@@ -40,7 +43,7 @@ class FFmpegService {
                 .start()
 
             // Attendre que le processus se termine
-            val completed = process.waitFor(15, TimeUnit.SECONDS) // Timeout de 15 secondes
+            val completed = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             if (!completed) {
                 process.destroyForcibly()
                 logger.error("FFmpeg process timed out")
