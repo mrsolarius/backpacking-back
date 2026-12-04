@@ -185,8 +185,9 @@ class PictureService(
         val lngValues = gpsDirectory.getRationalArray(GpsDirectory.TAG_LONGITUDE)
         if (latValues == null || lngValues == null) return null
 
-        val lat = convertDMSToDecimal(latValues)
-        val lng = convertDMSToDecimal(lngValues)
+        // Les degrés EXIF sont toujours positifs : le signe vient des références N/S et E/W
+        val lat = applyHemisphere(convertDMSToDecimal(latValues), gpsDirectory.getString(GpsDirectory.TAG_LATITUDE_REF), "S")
+        val lng = applyHemisphere(convertDMSToDecimal(lngValues), gpsDirectory.getString(GpsDirectory.TAG_LONGITUDE_REF), "W")
         val altitude = gpsDirectory.getRational(GpsDirectory.TAG_ALTITUDE)?.toDouble()?.toString()
 
         return Triple(lat, lng, altitude)
@@ -203,6 +204,10 @@ class PictureService(
     // Convertit un tableau DMS en coordonnées décimales
     private fun convertDMSToDecimal(values: Array<Rational>): Double =
         values[0].toDouble() + values[1].toDouble() / 60.0 + values[2].toDouble() / 3600.0
+
+    // Rend la valeur négative si la référence EXIF désigne le sud ou l'ouest (référence absente : valeur inchangée)
+    private fun applyHemisphere(value: Double, reference: String?, negativeReference: String): Double =
+        if (reference?.trim().equals(negativeReference, ignoreCase = true)) -value else value
 
     // Parse la date EXIF au format "yyyy:MM:dd HH:mm:ss"
     private fun parseExifDateTime(dateTimeStr: String): LocalDateTime {
