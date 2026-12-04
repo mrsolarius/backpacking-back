@@ -43,6 +43,8 @@ class SecurityConfig(
                 auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 auth.requestMatchers("/$uploadDir/**").permitAll()
                 auth.requestMatchers("/api/**").permitAll() // Par défaut, toutes les routes API sont accessibles
+                // Healthcheck du conteneur : Traefik ne route pas /actuator, l'endpoint reste interne
+                auth.requestMatchers("/actuator/health").permitAll()
                 auth.anyRequest().denyAll()
                 // Les routes spécifiques nécessitant une authentification seront gérées par @PreAuthorize
             }
